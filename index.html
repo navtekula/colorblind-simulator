@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HCIRN Colorblind Simulator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1400px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-panel {
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            background: #f8f9fa;
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+
+        .header {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .control-group label {
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type="file"] {
+            display: none;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 15px 20px;
+            background: #667eea;
+            color: white;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid #667eea;
+        }
+
+        .file-input-label:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .filter-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+
+        .radio-option:hover {
+            background: #e8e9ff;
+        }
+
+        .radio-option input[type="radio"] {
+            cursor: pointer;
+            width: 18px;
+            height: 18px;
+        }
+
+        .radio-option label {
+            cursor: pointer;
+            margin: 0;
+            font-weight: 500;
+            font-size: 13px;
+        }
+
+        .image-preview-section {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .preview-info {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+        }
+
+        .image-canvas-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 40px;
+            justify-content: center;
+            align-items: center;
+            background: white;
+        }
+
+        #canvas {
+            max-width: 100%;
+            max-height: 70vh;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .canvas-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 20px;
+            height: 100%;
+            color: #999;
+            font-size: 18px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #e8f5e9;
+            border-radius: 6px;
+            color: #2e7d32;
+            font-size: 13px;
+            font-weight: 500;
+            border-left: 4px solid #4caf50;
+        }
+
+        .status-indicator.computing {
+            background: #fff3e0;
+            color: #f57c00;
+            border-left-color: #ff9800;
+        }
+
+        .spinner {
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(245, 124, 0, 0.3);
+            border-top-color: #f57c00;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid #2196f3;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1565c0;
+            line-height: 1.6;
+        }
+
+        .download-button {
+            padding: 12px 24px;
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+        }
+
+        .download-button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        .download-button.visible {
+            display: block;
+        }
+
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .control-panel {
+                max-height: none;
+            }
+        }
+
+        .drag-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(102, 126, 234, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .drag-overlay.active {
+            display: flex;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="drag-overlay" id="dragOverlay">
+        <div>↓ Drop your image here ↓</div>
+    </div>
+
+    <div class="container">
+        <!-- Control Panel -->
+        <div class="control-panel">
+            <div class="header">
+                <h1>🔴 HCIRN Colorblind Simulator</h1>
+                <p>Visualize color vision deficiency</p>
+            </div>
+
+            <!-- File Input -->
+            <div class="control-group">
+                <label>Step 1: Upload Image</label>
+                <div class="file-input-wrapper">
+                    <input type="file" id="fileInput" accept="image/*">
+                    <label for="fileInput" class="file-input-label">📁 Choose Image or Drag Here</label>
+                </div>
+                <div class="preview-info" id="fileInfo">No image selected</div>
+            </div>
+
+            <!-- Colorblind Type Selection -->
+            <div class="control-group">
+                <label>Step 2: Select Vision Type</label>
+                <div class="filter-options">
+                    <div class="radio-option">
+                        <input type="radio" id="normal" name="colorblindType" value="Normal" checked>
+                        <label for="normal">Normal</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="protanopia" name="colorblindType" value="Protanopia">
+                        <label for="protanopia">Protanopia</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="protanomaly" name="colorblindType" value="Protanomaly">
+                        <label for="protanomaly">Protanomaly</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="deuteranopia" name="colorblindType" value="Deuteranopia">
+                        <label for="deuteranopia">Deuteranopia</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="deuteranomaly" name="colorblindType" value="Deuteranomaly">
+                        <label for="deuteranomaly">Deuteranomaly</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="tritanopia" name="colorblindType" value="Tritanopia">
+                        <label for="tritanopia">Tritanopia</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="tritanomaly" name="colorblindType" value="Tritanomaly">
+                        <label for="tritanomaly">Tritanomaly</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="achromatopsia" name="colorblindType" value="Achromatopsia">
+                        <label for="achromatopsia">Achromatopsia</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status -->
+            <div id="status" class="status-indicator" style="display: none;">
+                <div class="spinner"></div>
+                <span id="statusText">Processing...</span>
+            </div>
+
+            <!-- Download Button -->
+            <button id="downloadBtn" class="download-button">⬇️ Download Simulated Image</button>
+
+            <!-- Info -->
+            <div class="info-box">
+                <strong>About HCIRN Algorithm:</strong><br>
+                Uses confusion lines in XYZ color space to simulate color vision deficiency. Based on the work of Matthew Wickline and HCIRN.
+            </div>
+        </div>
+
+        <!-- Canvas Section -->
+        <div class="image-canvas-section">
+            <canvas id="canvas"></canvas>
+            <div id="placeholder" class="canvas-placeholder">
+                <div>👆</div>
+                <div>Upload an image to begin</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="hcirn.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
